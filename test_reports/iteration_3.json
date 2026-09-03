@@ -1,0 +1,67 @@
+{
+  "passed": 8,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "Legacy browser checks discovery-sections-and-grids, game-cards-show-required-content, responsive-discovery-layout, roblox-cta-links-open-new-tab, and rtl-neon-motion-visual-direction still assert the superseded seeded-card/demo UI; their failures are expected under the strict official-only empty-discovery specification and are not acceptance-criterion failures."
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Official-only Roblox data boundary",
+      "name": "official-only-homepage-state",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Hero states بيانات Roblox الرسمية فقط and لا صور عشوائية; 0 MOCKS visible; zero game-card elements rendered."
+    },
+    {
+      "criterion": "Official discovery endpoint state",
+      "name": "discovery-unavailable-sections",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Trending, Horror, and PvP sections are visible with honest unavailable messages and no game grids/cards."
+    },
+    {
+      "criterion": "Official discovery endpoint state",
+      "name": "roblox-official-discovery-empty",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "HTTP GET /api/roblox/games returned 200; discovery_available=false; trending, horror, and pvp are unavailable with games=[]."
+    },
+    {
+      "criterion": "Official metadata adapter",
+      "name": "roblox-official-metadata-shape",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "HTTP GET /api/roblox/games?universe_ids=2619619496 returned 200 with one official BedWars game, universe_id 2619619496, name, observed_at, Roblox URL, and nullable-safe fields; pytest 3 passed."
+    },
+    {
+      "criterion": "Exact thumbnail safety",
+      "name": "roblox-official-metadata-shape",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "The same official metadata response returned thumbnail_url https://tr.rbxcdn.com/... for matching universe_id 2619619496; the test accepts only null or an HTTPS official URL and no fallback image is rendered."
+    },
+    {
+      "criterion": "Automatic refresh behavior",
+      "name": "controlled-refresh-discovery-policy",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "UI shows OFFICIAL API, 3 MIN, and 0 MOCKS; browser performance entries confirmed a request to /api/roblox/games."
+    },
+    {
+      "criterion": "Existing design and navigation",
+      "name": "rtl-navigation-responsive-design",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "RTL main and مختصر brand visible; Trending, Horror, and PvP anchors changed hashes; mobile navigation visible at 390px viewport."
+    },
+    {
+      "criterion": "Error and validation handling",
+      "name": "roblox-universe-id-validation",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "HTTP GET /api/roblox/games?universe_ids=1818,nope returned 400 with integer-validation detail; pytest suite passed 3/3."
+    }
+  ]
+}

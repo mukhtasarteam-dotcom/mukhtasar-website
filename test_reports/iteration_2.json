@@ -1,0 +1,64 @@
+{
+  "passed": 6,
+  "failed": 1,
+  "bugs": [
+    {
+      "severity": "high",
+      "criterion": "Official metadata adapter",
+      "evidence": "Live HTTP GET /api/roblox/games?universe_ids=2619619496 returned 200 but sections contained zero games. Roblox's official response for this universe has name BedWars and genre Fighting; the adapter's response omitted the requested official metadata, so the metadata contract cannot be consumed by the frontend. The focused pytest failed on assert len(games) == 1 on both initial run and diagnosis rerun."
+    }
+  ],
+  "action_items": [],
+  "retest_needed": true,
+  "checks": [
+    {
+      "criterion": "Official-only Roblox data boundary",
+      "name": "official-only-homepage-state",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Hero states بيانات Roblox الرسمية فقط and لا صور عشوائية; 0 MOCKS visible; zero game-card elements rendered."
+    },
+    {
+      "criterion": "Official discovery endpoint state",
+      "name": "discovery-unavailable-sections",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Trending, Horror, and PvP sections are visible with unavailable messages and no game grids/cards."
+    },
+    {
+      "criterion": "Official discovery endpoint state",
+      "name": "roblox-official-discovery-empty",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "HTTP GET /api/roblox/games returned 200; discovery_available=false, sections trending/horror/pvp all available=false with games=[]."
+    },
+    {
+      "criterion": "Official metadata adapter and exact thumbnail safety",
+      "name": "roblox-official-metadata-shape",
+      "lane": "backend",
+      "status": "failed",
+      "evidence": "HTTP GET /api/roblox/games?universe_ids=2619619496 returned 200, but the response returned zero games instead of the requested official BedWars universe metadata; the focused test failed identically on first run and rerun."
+    },
+    {
+      "criterion": "Error and validation handling",
+      "name": "roblox-universe-id-validation",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "HTTP GET /api/roblox/games?universe_ids=1818,nope returned 400 with integer-validation detail."
+    },
+    {
+      "criterion": "Existing design and navigation",
+      "name": "rtl-navigation-responsive-design",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "RTL main and مختصر brand visible; Trending, Horror, and PvP anchors changed hashes; mobile navigation visible at 390px viewport."
+    },
+    {
+      "criterion": "Automatic refresh behavior",
+      "name": "controlled-refresh-discovery-policy",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "UI shows OFFICIAL API, 3 MIN, and 0 MOCKS; browser performance entries confirmed a request to /api/roblox/games."
+    }
+  ]
+}

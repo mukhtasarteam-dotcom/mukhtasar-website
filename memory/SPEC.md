@@ -2,18 +2,18 @@
 
 ## What it does
 
-مختصر is a single-page Arabic RTL discovery site for browsing a curated set of Roblox games. It is a static first prototype with no login, payments, Roblox API, or database-backed product flow.
+مختصر is a single-page Arabic RTL discovery site for Roblox games. It now uses an official-only server-side Roblox adapter for metadata and exact thumbnails. Roblox's documented public APIs do not currently provide seedless catalog discovery for Trending, Horror, or PvP, so those sections intentionally show an honest unavailable state instead of demo data.
 
 ## Data model
 
-The frontend owns local placeholder `Game` records with: `id`, Arabic and English names, category, current-player display, rating, short Arabic description, cover image URL, and a Roblox launch URL. Games are grouped into `trending`, `horror`, and `pvp` sections.
+The backend maps official Roblox `universe_id`, `root_place_id`, `name`, `description`, `playing`, exact `thumbnail_url`, official genre category, optional favorites/votes, `roblox_url`, and `observed_at` into `RobloxGame`. Results are cached in MongoDB for 180 seconds and refreshed through official API reads. No fake records or statistics remain in the frontend.
 
 ## Key flows
 
 1. Land on the dark gaming homepage and scan the hero summary.
 2. Use the header or hero anchors to jump to Trending, Horror, or PvP.
-3. Review game cards with category, live-looking player count, rating, description, and cover art.
-4. Open a game's “العب على روبلوكس” button in a new tab using its placeholder/curated Roblox URL.
+3. Review official game cards when a compliant discovery provider supplies universe IDs.
+4. Open a game's “العب على روبلوكس” button in a new tab using its API-returned URL.
 
 ## Auth and roles
 
@@ -21,4 +21,4 @@ No authentication, accounts, roles, or credentials exist in this prototype.
 
 ## Visual direction
 
-Dark premium cyberpunk-minimal aesthetic, Arabic Tajawal typography, white text, near-black surfaces, and Roblox neon lime as the primary accent. Horror and PvP sections use restrained red and blue supporting accents.
+Dark premium cyberpunk-minimal aesthetic, Arabic system-safe typography, white text, near-black surfaces, and Roblox neon lime as the primary accent. Horror and PvP sections use restrained red and blue supporting accents.
