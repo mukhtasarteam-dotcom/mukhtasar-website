@@ -1,0 +1,250 @@
+{
+  "project_overview": {
+    "name": "مختصر (Mukhtasar) - Roblox Game Discovery",
+    "tagline": "دليلك السريع لأفضل وأشهر ألعاب روبلوكس",
+    "description": "A high-end, dark, minimal Arabic web discovery portal for Roblox games. Built for fast scanning and instant launch into Trending, Horror, and PvP Roblox experiences.",
+    "app_type": "landing_page",
+    "primary_language": "Arabic (RTL)",
+    "secondary_language": "English (for game names & player stats)",
+    "design_archetype": "THE PERFORMANCE PRO / CYBERPUNK MINIMALISM",
+    "emotional_tone": "High-octane, sleek, dark, mysterious, instantaneous"
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Tajawal, Cairo, sans-serif",
+      "body": "Tajawal, IBM Plex Sans Arabic, sans-serif",
+      "accent_numeric": "Chivo, JetBrains Mono, monospace"
+    },
+    "font_imports": "@import url('https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=Tajawal:wght@400;500;700;800;900&display=swap');",
+    "hierarchy": {
+      "h1_hero": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white",
+      "h2_section": "text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight",
+      "h3_card_title": "text-lg sm:text-xl font-bold text-white group-hover:text-lime-400 transition-colors",
+      "body_text": "text-sm sm:text-base text-slate-300 leading-relaxed",
+      "badge_text": "text-xs font-semibold tracking-wider uppercase",
+      "stat_number": "font-mono font-bold text-lime-400 text-sm sm:text-base"
+    },
+    "rtl_rules": "Root layout must explicitly set dir='rtl' and lang='ar'. Flex gaps, margins, and border-radii should respect RTL orientation."
+  },
+  "colors": {
+    "theme_mode": "dark",
+    "color_palette": {
+      "background_dark": "#090B0E",
+      "surface_card": "#11141C",
+      "surface_hover": "#171B26",
+      "surface_border": "#1E2433",
+      "accent_neon_lime": "#00FF66",
+      "accent_lime_hover": "#00E65C",
+      "accent_lime_glow": "rgba(0, 255, 102, 0.25)",
+      "text_primary": "#FFFFFF",
+      "text_secondary": "#94A3B8",
+      "text_muted": "#64748B",
+      "horror_accent": "#FF3355",
+      "pvp_accent": "#38BDF8",
+      "trending_accent": "#00FF66"
+    },
+    "gradients": {
+      "hero_overlay": "linear-gradient(to top, #090B0E 0%, rgba(9, 11, 14, 0.8) 50%, rgba(9, 11, 14, 0.3) 100%)",
+      "lime_glow": "radial-gradient(circle, rgba(0,255,102,0.15) 0%, rgba(9,11,14,0) 70%)",
+      "card_hover_beam": "linear-gradient(90deg, transparent 0%, rgba(0, 255, 102, 0.4) 50%, transparent 100%)"
+    },
+    "contrast_rules": "Normal text contrast ratio > 4.5:1. Active buttons use high-contrast dark text on #00FF66 neon background or crisp white text on glowing lime pill buttons. Banned colors: #7351B7, #1B93A4."
+  },
+  "layout_and_spacing": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "spacing_scale": {
+      "section_gap": "py-16 sm:py-24",
+      "grid_gap": "gap-6 sm:gap-8",
+      "card_padding": "p-5 sm:p-6"
+    },
+    "grid_modes": {
+      "trending_featured": "grid grid-cols-1 lg:grid-cols-12 gap-6",
+      "game_cards_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6",
+      "category_filters": "flex flex-wrap items-center gap-3"
+    }
+  },
+  "components": {
+    "header": {
+      "style": "sticky top-0 z-50 backdrop-blur-xl bg-[#090B0E]/80 border-b border-[#1E2433]",
+      "logo": "Brand name 'مختصر' in bold Tajawal with a glowing Roblox neon cube icon and active status indicator ('متصل الآن')",
+      "nav_links": [
+        { "name": "الرئيسية", "href": "#hero", "data_testid": "nav-link-home" },
+        { "name": "الأكثر شائعة", "href": "#trending", "data_testid": "nav-link-trending" },
+        { "name": "ألعاب الرعب", "href": "#horror", "data_testid": "nav-link-horror" },
+        { "name": "قتال و PvP", "href": "#pvp", "data_testid": "nav-link-pvp" }
+      ],
+      "actions": "Quick Search input + 'تصفح الكل' filter pill"
+    },
+    "hero_section": {
+      "headline": "اكتشف أفضل ألعاب روبلوكس بضغطة واحدة",
+      "subheadline": "منصة مختصر تُقدم لك القائمة المختارة لأقوى تجارب Roblox - رعب، قتال، والأكثر لعباً الآن.",
+      "stats": [
+        { "label": "ألعاب مختارة", "value": "100+", "data_testid": "stat-curated-games" },
+        { "label": "لاعب نشط الآن", "value": "+1.2M", "data_testid": "stat-online-players" },
+        { "label": "التحديث", "value": "يومي أوتوماتيكي", "data_testid": "stat-update-freq" }
+      ]
+    },
+    "game_card": {
+      "elements": [
+        "Cover image with ratio-16/9 or 4/3 and hover zoom effect",
+        "Live Online Players pill badge (e.g. '🟢 145.2K يلعبون الآن')",
+        "Game Category tag (رعب / قتال / مغامرة / أنمي)",
+        "Game Name in Arabic + English original title",
+        "Short 2-line description in clear Arabic",
+        "Rating / Active Likes indicator (e.g., 👍 94%)",
+        "Direct CTA Button: 'إلعب على روبلوكس' (Play on Roblox) with external launch icon"
+      ],
+      "hover_states": "Border changes from #1E2433 to #00FF66 with subtle card elevation (-translate-y-1.5) and neon glow."
+    },
+    "sections": [
+      {
+        "id": "trending",
+        "title": "الألعاب الأكثر شائعة 🔥",
+        "badge": "Trending Now",
+        "badge_color": "#00FF66",
+        "data_testid": "section-trending"
+      },
+      {
+        "id": "horror",
+        "title": "ألعاب الرعب والإثارة 👁️",
+        "badge": "Horror & Survival",
+        "badge_color": "#FF3355",
+        "data_testid": "section-horror"
+      },
+      {
+        "id": "pvp",
+        "title": "ألعاب القتال والـ PvP ⚔️",
+        "badge": "PvP & Action",
+        "badge_color": "#38BDF8",
+        "data_testid": "section-pvp"
+      }
+    ]
+  },
+  "motion_and_interactions": {
+    "library": "framer-motion",
+    "animations": {
+      "card_entrance": "Fade up with staggerChildren: 0.08s",
+      "hover_lift": "y: -6, transition: { duration: 0.2, ease: 'easeOut' }",
+      "pulse_dot": "animate-ping on live online status indicator"
+    }
+  },
+  "image_urls": {
+    "hero_background": "https://images.unsplash.com/photo-1546443046-ed1ce6ffd1ab?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "games": {
+      "trending": [
+        {
+          "id": "blox-fruits",
+          "name_ar": "بلوكس فروتس",
+          "name_en": "Blox Fruits",
+          "category": "أنمي / مغامرة",
+          "players": "342,100",
+          "rating": "96%",
+          "description": "اصبح سيد السيف أو مستخدم فواكه الأنمي الأسطورية واكتشف بحار Roblox العميقة.",
+          "image_url": "https://images.unsplash.com/photo-1513807762437-8c8dee6b3776?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/2753915549/Blox-Fruits"
+        },
+        {
+          "id": "brookhaven",
+          "name_ar": "بروكهافن RP",
+          "name_en": "Brookhaven RP",
+          "category": "محاكاة / عالم مفتوح",
+          "players": "285,400",
+          "rating": "89%",
+          "description": "عش حياتك الواقعية، امتلِك المنازل والسيارات الفاخرة وتواصل مع أصدقائك في أكبر مدينة افتراضية.",
+          "image_url": "https://images.unsplash.com/photo-1585620385456-4759f9b5c7d9?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/4924922222/Brookhaven-RP"
+        },
+        {
+          "id": "adopt-me",
+          "name_ar": "أدوبت مي!",
+          "name_en": "Adopt Me!",
+          "category": "تربية حيوانات / تداول",
+          "players": "198,000",
+          "rating": "92%",
+          "description": "تبنَّ الحيوانات الأليفة النادرة، وقم بتربيتها وتزيين منزلك وتداولها مع اللاعبين.",
+          "image_url": "https://images.unsplash.com/photo-1666861986217-b011a4eb7d4b?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/920587237/Adopt-Me"
+        }
+      ],
+      "horror": [
+        {
+          "id": "doors",
+          "name_ar": "الأبواب (DOORS)",
+          "name_en": "DOORS",
+          "category": "رعب / ألغاز",
+          "players": "87,500",
+          "rating": "95%",
+          "description": "انطلق عبر مئات الأبواب المظلمة واهرب من الكيانات المخيفة التي تتربص بك في كل زاوية.",
+          "image_url": "https://images.unsplash.com/photo-1597839219216-a773cb2473e4?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/6516141723/DOORS"
+        },
+        {
+          "id": "the-mimic",
+          "name_ar": "التقليد (The Mimic)",
+          "name_en": "The Mimic",
+          "category": "رعب ياباني / غموض",
+          "players": "42,300",
+          "rating": "91%",
+          "description": "تجربة رعب مستوحاة من الفلكلور الياباني. هل يمكنك البقاء حياً أمام المتاهات المرعبة؟",
+          "image_url": "https://images.unsplash.com/photo-1572283046480-e990be92d301?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/6243699076/The-Mimic"
+        },
+        {
+          "id": "evade",
+          "name_ar": "إيفيد (Evade)",
+          "name_en": "Evade",
+          "category": "هروب / نجاة",
+          "players": "64,100",
+          "rating": "93%",
+          "description": "اركض بأقصى سرعتك واهرب من الـ Nextbots الميمية المرعبة بأجواء حماسية وسريعة.",
+          "image_url": "https://images.unsplash.com/photo-1489846986031-7cea03ab8fd0?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/9872472334/Evade"
+        }
+      ],
+      "pvp": [
+        {
+          "id": "the-strongest-battlegrounds",
+          "name_ar": "أقوى ساحات القتال",
+          "name_en": "The Strongest Battlegrounds",
+          "category": "قتال / أنمي",
+          "players": "210,000",
+          "rating": "97%",
+          "description": "لعبة قتال ثلاثية الأبعاد سريعة النمط بحركات قاضية وتدمير بيئي مستوحى من ون بنش مان.",
+          "image_url": "https://images.unsplash.com/photo-1553492206-f609eddc33dd?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/10449761463/The-Strongest-Battlegrounds"
+        },
+        {
+          "id": "blade-ball",
+          "name_ar": "كرة الشفرات",
+          "name_en": "Blade Ball",
+          "category": "قتال / ردة فعل",
+          "players": "124,000",
+          "rating": "94%",
+          "description": "تصدى للكرة الموجهة إليك بسرعة خارقة واستخدم القدرات السحرية لإقصاء منافسيك.",
+          "image_url": "https://images.unsplash.com/photo-1767455471543-055dbc6c6700?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/13772394625/Blade-Ball"
+        },
+        {
+          "id": "bedwars",
+          "name_ar": "حروب الأسرة (BedWars)",
+          "name_en": "BedWars",
+          "category": "استراتيجية / قتال فرق",
+          "players": "79,800",
+          "rating": "90%",
+          "description": "احمِ سرير فريقك ودمر أسرّة الخصوم في معارك تجسيد الاستراتيجية والمفاجآت.",
+          "image_url": "https://images.unsplash.com/photo-1759701547467-a54a5e86a4f0?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "roblox_link": "https://www.roblox.com/games/6872265039/BedWars"
+        }
+      ]
+    }
+  },
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "All interactive elements MUST include data-testid attributes formatted in kebab-case (e.g. data-testid='play-roblox-button-blox-fruits').",
+    "Set html dir='rtl' and lang='ar' for proper Arabic right-to-left layout alignment.",
+    "Do NOT use transparent backgrounds for sticky headers or dropdown menus. Always use backdrop-blur with semi-opaque dark surface (#090B0E / #11141C).",
+    "Use Roblox Neon Lime Green (#00FF66) as the primary visual highlight for active tabs, live counters, primary CTA buttons, and subtle border glows.",
+    "Ensure game cards feature realistic online player counts with green pulse animations and clean typography.",
+    "Keep layout responsive across mobile (single column) to desktop (3-column cards grid).",
+    "Use sonner for toast feedback (e.g., when clicking 'مشاركة' or 'نسخ رابط اللعبة')."
+  ]
+}

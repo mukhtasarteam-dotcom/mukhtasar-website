@@ -1,0 +1,3 @@
+# مختصر — Living Product Spec
+
+Single-page Arabic RTL Roblox discovery prototype. It uses local placeholder Game data grouped into Trending, Horror, and PvP sections. Each card shows cover image, Arabic/English game name, category, player count, rating, description, and a new-tab Roblox launch link. There is no auth, payments, database flow, Roblox API integration, or test credentials. The visual system is dark premium with Tajawal typography and neon lime accent.
