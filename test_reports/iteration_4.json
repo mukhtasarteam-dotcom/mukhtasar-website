@@ -1,0 +1,89 @@
+{
+  "passed": 19,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "The 'unavailable official categories/data show honest unavailable states' half of the Footer/Constraints criterion could not be independently forced via browser check because live Roblox discovery currently returns real games in every homepage category (most-played, horror, pvp, simulation) -- there is no reachable empty-category state to click through right now. Verified only by source inspection: Home.tsx renders a dedicated `${section.id}-unavailable-state` block with an honest message whenever a section's games array is empty, and no placeholder/fake games are ever substituted. Recommend a future backend-injectable fixture if strict end-to-end coverage of this edge case is required.",
+    "Superseded browser checks from prior iterations (official-only-homepage-state, discovery-unavailable-sections, controlled-refresh-discovery-policy, hero-introduction-and-cta, responsive-discovery-layout, roblox-cta-links-open-new-tab, rtl-neon-motion-visual-direction, game-cards-show-required-content) asserted against an old empty-discovery/demo-data build and have been removed and replaced with checks matching the current live-Roblox-data build (discovery-sections-and-grids, homepage-brand-navigation, rtl-navigation-responsive-design, game-detail-page-shows-official-data, community-rating-comment-flow, admin-login-and-dashboard-security, footer-links-and-constraints)."
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Official Roblox discovery and integrity",
+      "name": "test_tscheck_roblox_official.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/roblox/games returned 200 with sections most-played/horror/pvp/simulation populated by real games (e.g. universe_id 10563114921 'Steal An Egg', playing=1346899, thumbnail https://tr.rbxcdn.com/..., roblox_url https://www.roblox.com/games/107778070777162/...); GET /api/roblox/games/2619619496 returned nullable-safe official shape; GET /api/roblox/games/not-an-int returned 422. 3/3 passed."
+    },
+    {
+      "criterion": "Official Roblox discovery and integrity",
+      "name": "discovery-sections-and-grids",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Homepage rendered 5 sections (most-played, horror, pvp, simulation, news); most-played-games-grid populated with real game cards carrying non-empty title/description/category and matching universe id badge."
+    },
+    {
+      "criterion": "Five-section homepage and navigation",
+      "name": "homepage-brand-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "nav-most-played/nav-horror/nav-pvp/nav-simulation/nav-news all visible and clicking each updates the URL hash accordingly; most-played-load-more-button expanded the grid beyond its initial <=6 cards on click."
+    },
+    {
+      "criterion": "Professional game details",
+      "name": "game-detail-page-shows-official-data",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Clicking a homepage game card navigated to /games/{universeId}; detail page showed non-empty title/category/description, an https thumbnail or an honest 'image unavailable' state, and a play button linking to roblox.com/games/... with target=_blank; hero remained visible at mobile viewport 390x844."
+    },
+    {
+      "criterion": "Anonymous ratings, comments, and reporting",
+      "name": "test_tscheck_community_ratings_comments.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/community/games/10563114921/ratings {stars:4} -> 200 user_rating=4, then {stars:2} -> 200 user_rating=2 (update); out-of-range stars=9 -> 422; new anonymous comment -> 200 with anonymous_name and appears in GET /api/community/games/{id}; comment text len<3 -> 422; duplicate report on same comment -> 400/409; invalid report reason -> 422. 6/6 passed."
+    },
+    {
+      "criterion": "Anonymous ratings, comments, and reporting",
+      "name": "community-rating-comment-flow",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "On a game detail page, clicking rating-star-4 updated rating-count; submitting a unique tscheck comment made it appear in comments-list with a visible anonymous author name; clicking its report button succeeded with no error."
+    },
+    {
+      "criterion": "News publishing and reading",
+      "name": "test_tscheck_news_admin.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Unauthenticated POST /api/admin/news -> 401; after admin login, POST created a published tscheck-news article that appeared in GET /api/news; PUT with published=false removed it from GET /api/news while remaining in admin list; DELETE removed it from admin list. 2/2 passed."
+    },
+    {
+      "criterion": "Secure admin management",
+      "name": "test_tscheck_admin_security.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/admin/comments|reports|ratings|news|content unauthenticated -> 401/403 for all; bad password -> 401; valid login returned Set-Cookie mkhtasar_admin_session with HttpOnly; authenticated GET /api/admin/comments -> 200; POST /api/auth/admin/logout then same GET -> 401/403. 3/3 passed."
+    },
+    {
+      "criterion": "Secure admin management",
+      "name": "admin-login-and-dashboard-security",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Navigating to /admin while unauthenticated showed admin-login-page (no dashboard leak); logging in with seeded credentials revealed admin-dashboard with admin-session-email=admin@mokhtasar.com; clicking logout returned to admin-login-page."
+    },
+    {
+      "criterion": "MUKHTASAR design and responsive behavior",
+      "name": "rtl-navigation-responsive-design",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "main has dir=rtl, brand-name is مختصر, site-header carries bg-[#130339] class; nav hash links work at desktop viewport; at 390x844 desktop-navigation is hidden and mobile-menu-button reveals mobile-navigation with mobile-nav-horror visible."
+    },
+    {
+      "criterion": "Footer and product constraints",
+      "name": "footer-links-and-constraints",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "site-footer visible with footer-tiktok-link -> tiktok.com/@mkhts_rr, footer-youtube-link -> youtube.com/@mkhts_rr, footer-instagram-link -> instagram.com/mkhts_rr, footer-email-link -> mailto:contact.mokhtasar@gmail.com; page body text contains no payment/checkout/subscription wording."
+    }
+  ]
+}

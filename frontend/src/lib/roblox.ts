@@ -8,6 +8,11 @@ export interface RobloxGame {
   playing: number | null;
   thumbnail_url: string | null;
   category: string | null;
+  genre: string | null;
+  genre_l1: string | null;
+  genre_l2: string | null;
+  visits: number | null;
+  max_players: number | null;
   favorites_count: number | null;
   total_up_votes: number | null;
   total_down_votes: number | null;
@@ -16,7 +21,7 @@ export interface RobloxGame {
 }
 
 export interface RobloxSection {
-  id: "trending" | "horror" | "pvp";
+  id: "most-played" | "horror" | "pvp" | "simulation";
   label: string;
   description: string;
   available: boolean;

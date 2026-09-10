@@ -16,12 +16,17 @@ load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 from lib.db import client, db
+from lib.security import initialize_admin
+from routers.auth import router as auth_router
+from routers.community import router as community_router
+from routers.news import router as news_router
 from routers.roblox import router as roblox_router
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await initialize_admin()
     yield
     client.close()
 
@@ -32,6 +37,9 @@ app = FastAPI(lifespan=lifespan)
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 api_router.include_router(roblox_router)
+api_router.include_router(auth_router)
+api_router.include_router(community_router)
+api_router.include_router(news_router)
 
 
 # Define Models

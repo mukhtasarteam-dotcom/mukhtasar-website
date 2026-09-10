@@ -11,47 +11,28 @@ from models.roblox import RobloxDiscoveryResponse, RobloxGame, RobloxSection
 
 
 router = APIRouter(prefix="/roblox", tags=["roblox"])
-
 GAMES_API = "https://games.roblox.com"
 THUMBNAILS_API = "https://thumbnails.roblox.com"
 CACHE_SECONDS = int(os.environ.get("ROBLOX_CACHE_SECONDS", "180"))
+MAX_CANDIDATES = 50
+RECOMMENDATION_SEEDS = {
+    "horror": 2294168059,
+    "pvp": 2619619496,
+    "simulation": 1686885941,
+}
 
 
 def _section_shell() -> List[RobloxSection]:
     return [
-        RobloxSection(
-            id="trending",
-            label="الأكثر شيوعاً",
-            description="لا يوجد حالياً مصدر رسمي موثق لقائمة Trending العامة.",
-            available=False,
-            message="Roblox لا يوفر واجهة عامة موثقة لاكتشاف الألعاب الأكثر شيوعاً تلقائياً.",
-            games=[],
-        ),
-        RobloxSection(
-            id="horror",
-            label="ألعاب الرعب والإثارة",
-            description="تظهر الألعاب فقط عندما يرسل Roblox تصنيف Horror رسمياً.",
-            available=False,
-            message="لا توجد نتائج رسمية مصنفة Horror من مصدر اكتشاف عام حالياً.",
-            games=[],
-        ),
-        RobloxSection(
-            id="pvp",
-            label="ألعاب القتال والـ PvP",
-            description="تظهر الألعاب فقط عندما يرسل Roblox تصنيفاً رسمياً مطابقاً.",
-            available=False,
-            message="لا توجد نتائج رسمية مصنفة PvP من مصدر اكتشاف عام حالياً.",
-            games=[],
-        ),
+        RobloxSection(id="most-played", label="الأكثر لعبًا الآن", description="الأعلى نشاطاً من مجموعة توصيات Roblox الرسمية المتاحة حالياً.", available=False, message="تعذر تكوين قائمة نشاط من توصيات Roblox حالياً.", games=[]),
+        RobloxSection(id="horror", label="مابات الرعب", description="ألعاب موصى بها تحمل تصنيف Horror الرسمي من Roblox.", available=False, message="لا توجد توصيات تحمل تصنيف Horror الرسمي حالياً.", games=[]),
+        RobloxSection(id="pvp", label="لاعب ضد لاعب (PvP)", description="ألعاب قتال ومواجهات وفق تصنيفات Roblox الرسمية.", available=False, message="لا توجد توصيات تحمل تصنيف قتال رسمياً حالياً.", games=[]),
+        RobloxSection(id="simulation", label="مابات المحاكاة", description="ألعاب موصى بها تحمل تصنيف المحاكاة الرسمي من Roblox.", available=False, message="لا توجد توصيات تحمل تصنيف Simulation الرسمي حالياً.", games=[]),
     ]
 
 
 def _empty_response() -> RobloxDiscoveryResponse:
-    return RobloxDiscoveryResponse(
-        discovery_available=False,
-        message="مصدر اكتشاف الألعاب الرسمي من Roblox غير متاح حالياً؛ لم يتم عرض بيانات تجريبية.",
-        sections=_section_shell(),
-    )
+    return RobloxDiscoveryResponse(discovery_available=False, message="تعذر الوصول إلى توصيات Roblox الرسمية؛ لم تُعرض بيانات بديلة.", sections=_section_shell())
 
 
 async def _get_json(client: httpx.AsyncClient, url: str, params: Dict[str, Any]) -> Dict[str, Any]:
@@ -72,56 +53,47 @@ async def _get_json(client: httpx.AsyncClient, url: str, params: Dict[str, Any])
     raise HTTPException(status_code=502, detail="Roblox API rate limit persisted")
 
 
-def _official_category(detail: Dict[str, Any]) -> Optional[str]:
-    for key in ("genre_l2", "genre_l1", "genre"):
-        value = detail.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return None
+def _text(value: Any) -> Optional[str]:
+    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
-def _section_id(game: RobloxGame) -> Optional[str]:
-    if not game.category:
-        return None
-    category = game.category.casefold()
-    if "horror" in category:
-        return "horror"
-    if "fighting" in category or category == "pvp":
-        return "pvp"
-    return None
+def _display_category(detail: Dict[str, Any]) -> Optional[str]:
+    return _text(detail.get("genre_l2")) or _text(detail.get("genre_l1")) or _text(detail.get("genre"))
+
+
+def _category_sections(game: RobloxGame) -> List[str]:
+    values = " ".join(filter(None, [game.genre, game.genre_l1, game.genre_l2])).casefold()
+    sections: List[str] = []
+    if "horror" in values:
+        sections.append("horror")
+    if "fighting" in values or "deathmatch shooter" in values:
+        sections.append("pvp")
+    if "simulation" in values or "simulator" in values:
+        sections.append("simulation")
+    return sections
 
 
 async def _fetch_official_games(universe_ids: List[int]) -> List[RobloxGame]:
+    if not universe_ids:
+        return []
     joined_ids = ",".join(str(universe_id) for universe_id in universe_ids)
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        details_payload = await _get_json(
-            client,
-            f"{GAMES_API}/v1/games",
-            {"universeIds": joined_ids},
-        )
-        thumbnails_payload = await _get_json(
-            client,
-            f"{THUMBNAILS_API}/v1/games/multiget/thumbnails",
-            {"universeIds": joined_ids, "size": "768x432", "format": "Webp"},
-        )
-        icons_payload = await _get_json(
-            client,
-            f"{THUMBNAILS_API}/v1/games/icons",
-            {"universeIds": joined_ids, "size": "420x420", "format": "Webp", "isCircular": "false"},
+    async with httpx.AsyncClient(timeout=12.0) as client:
+        details_payload, thumbnails_payload, icons_payload, votes_payload = await asyncio.gather(
+            _get_json(client, f"{GAMES_API}/v1/games", {"universeIds": joined_ids}),
+            _get_json(client, f"{THUMBNAILS_API}/v1/games/multiget/thumbnails", {"universeIds": joined_ids, "size": "768x432", "format": "Webp"}),
+            _get_json(client, f"{THUMBNAILS_API}/v1/games/icons", {"universeIds": joined_ids, "size": "420x420", "format": "Webp", "isCircular": "false"}),
+            _get_json(client, f"{GAMES_API}/v1/games/votes", {"universeIds": joined_ids}),
         )
 
     details = {int(item["id"]): item for item in details_payload.get("data", []) if item.get("id")}
+    votes = {int(item["id"]): item for item in votes_payload.get("data", []) if item.get("id")}
     thumbnails: Dict[int, str] = {}
     for item in thumbnails_payload.get("data", []):
         universe_id = item.get("universeId")
-        game_thumbnails = item.get("thumbnails") or []
-        if universe_id and game_thumbnails and game_thumbnails[0].get("imageUrl"):
-            thumbnails[int(universe_id)] = game_thumbnails[0]["imageUrl"]
-    icons = {
-        int(item["targetId"]): item.get("imageUrl")
-        for item in icons_payload.get("data", [])
-        if item.get("targetId") and item.get("imageUrl")
-    }
+        images = item.get("thumbnails") or []
+        if universe_id and images and images[0].get("imageUrl"):
+            thumbnails[int(universe_id)] = images[0]["imageUrl"]
+    icons = {int(item["targetId"]): item["imageUrl"] for item in icons_payload.get("data", []) if item.get("targetId") and item.get("imageUrl")}
     observed_at = datetime.now(timezone.utc)
     games: List[RobloxGame] = []
     for universe_id in universe_ids:
@@ -129,10 +101,9 @@ async def _fetch_official_games(universe_ids: List[int]) -> List[RobloxGame]:
         if not detail or detail.get("isContentRestricted"):
             continue
         root_place_id = detail.get("rootPlaceId")
-        canonical_path = detail.get("canonicalUrlPath")
-        roblox_url = f"https://www.roblox.com{canonical_path}" if canonical_path else None
-        if not roblox_url and root_place_id:
-            roblox_url = f"https://www.roblox.com/games/{root_place_id}"
+        canonical_path = _text(detail.get("canonicalUrlPath"))
+        roblox_url = f"https://www.roblox.com{canonical_path}" if canonical_path else (f"https://www.roblox.com/games/{root_place_id}" if root_place_id else None)
+        game_votes = votes.get(universe_id, {})
         game = RobloxGame(
             universe_id=universe_id,
             root_place_id=root_place_id,
@@ -140,25 +111,42 @@ async def _fetch_official_games(universe_ids: List[int]) -> List[RobloxGame]:
             description=str(detail.get("description") or ""),
             playing=detail.get("playing"),
             thumbnail_url=thumbnails.get(universe_id) or icons.get(universe_id),
-            category=_official_category(detail),
+            category=_display_category(detail),
+            genre=_text(detail.get("genre")),
+            genre_l1=_text(detail.get("genre_l1")),
+            genre_l2=_text(detail.get("genre_l2")),
+            visits=detail.get("visits"),
+            max_players=detail.get("maxPlayers"),
             favorites_count=detail.get("favoritedCount"),
-            total_up_votes=detail.get("totalUpVotes"),
-            total_down_votes=detail.get("totalDownVotes"),
+            total_up_votes=game_votes.get("upVotes"),
+            total_down_votes=game_votes.get("downVotes"),
             roblox_url=roblox_url,
             observed_at=observed_at,
         )
-        await db.roblox_games.replace_one(
-            {"universe_id": universe_id},
-            game.model_dump(mode="python"),
-            upsert=True,
-        )
+        await db.roblox_games.replace_one({"universe_id": universe_id}, game.model_dump(mode="python"), upsert=True)
         games.append(game)
     return games
 
 
+async def _fetch_recommendation_ids(client: httpx.AsyncClient, seed_universe_id: int) -> List[int]:
+    payload = await _get_json(client, f"{GAMES_API}/v1/games/recommendations/game/{seed_universe_id}", {"MaxRows": "20", "IsTruncatedResultsEnabled": "true"})
+    return [int(item["universeId"]) for item in payload.get("games", []) if item.get("universeId") and not item.get("isSponsored")][:20]
+
+
+async def _discover_recommended_ids() -> List[int]:
+    seed_ids = list(RECOMMENDATION_SEEDS.values())
+    async with httpx.AsyncClient(timeout=12.0) as client:
+        first_wave = await asyncio.gather(*(_fetch_recommendation_ids(client, seed_id) for seed_id in seed_ids), return_exceptions=True)
+        first_ids = list(dict.fromkeys(item for result in first_wave if isinstance(result, list) for item in result if item not in seed_ids))
+        expansion_seeds = first_ids[:12]
+        second_wave = await asyncio.gather(*(_fetch_recommendation_ids(client, seed_id) for seed_id in expansion_seeds), return_exceptions=True)
+    expanded = first_ids + [item for result in second_wave if isinstance(result, list) for item in result]
+    return [item for item in dict.fromkeys(expanded) if item not in seed_ids][:MAX_CANDIDATES]
+
+
 async def _read_cached_games(universe_ids: List[int]) -> List[RobloxGame]:
     cutoff = datetime.now(timezone.utc).timestamp() - CACHE_SECONDS
-    documents = await db.roblox_games.find({"universe_id": {"$in": universe_ids}}).to_list(50)
+    documents = await db.roblox_games.find({"universe_id": {"$in": universe_ids}}).to_list(MAX_CANDIDATES)
     cached: List[RobloxGame] = []
     for document in documents:
         observed_at = document.get("observed_at")
@@ -170,46 +158,58 @@ async def _read_cached_games(universe_ids: List[int]) -> List[RobloxGame]:
     return cached
 
 
+async def _load_games(universe_ids: List[int]) -> List[RobloxGame]:
+    cached = await _read_cached_games(universe_ids)
+    cached_ids = {game.universe_id for game in cached}
+    missing_ids = [universe_id for universe_id in universe_ids if universe_id not in cached_ids]
+    fresh = cached + (await _fetch_official_games(missing_ids) if missing_ids else [])
+    by_id = {game.universe_id: game for game in fresh}
+    return [by_id[universe_id] for universe_id in universe_ids if universe_id in by_id]
+
+
 def _response_for_games(games: List[RobloxGame]) -> RobloxDiscoveryResponse:
     sections = _section_shell()
     section_by_id = {section.id: section for section in sections}
-    for game in games:
-        section_id = _section_id(game)
-        if section_id:
-            section_by_id[section_id].games.append(game)
+    eligible = [game for game in games if game.name and game.thumbnail_url and game.roblox_url]
+    section_by_id["most-played"].games = sorted(eligible, key=lambda game: game.playing or 0, reverse=True)[:20]
+    for game in eligible:
+        for section_id in _category_sections(game):
+            if len(section_by_id[section_id].games) < 20:
+                section_by_id[section_id].games.append(game)
     for section in sections:
+        section.games.sort(key=lambda game: game.playing or 0, reverse=True)
         if section.games:
             section.available = True
-            section.message = "تم جلب الألعاب من Roblox وفق التصنيف الرسمي المرسل."
+            section.message = "بيانات رسمية محدثة من Roblox."
+    has_games = any(section.games for section in sections)
     return RobloxDiscoveryResponse(
-        discovery_available=any(section.games for section in sections),
-        message=(
-            "تم جلب البيانات من Roblox مباشرة؛ أعداد اللاعبين لقطة وقت التحديث."
-            if any(section.games for section in sections)
-            else "تم جلب بيانات Roblox، لكن لم يرسل المصدر تصنيفاً مطابقاً للأقسام الحالية."
-        ),
+        discovery_available=has_games,
+        message="تم التحديث من Roblox؛ أعداد اللاعبين لقطة وقت الطلب." if has_games else "لم تُرجع توصيات Roblox ألعاباً قابلة للعرض حالياً.",
         refreshed_at=max((game.observed_at for game in games), default=None),
         sections=sections,
     )
 
 
 @router.get("/games", response_model=RobloxDiscoveryResponse)
-async def get_roblox_games(
-    universe_ids: Optional[str] = Query(default=None, description="Optional official universe IDs supplied by a discovery provider"),
-) -> RobloxDiscoveryResponse:
-    if not universe_ids:
-        return _empty_response()
-    try:
-        requested_ids = [int(value.strip()) for value in universe_ids.split(",") if value.strip()]
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail="universe_ids must contain integers") from exc
+async def get_roblox_games(universe_ids: Optional[str] = Query(default=None)) -> RobloxDiscoveryResponse:
+    if universe_ids:
+        try:
+            requested_ids = [int(value.strip()) for value in universe_ids.split(",") if value.strip()]
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="universe_ids must contain integers") from exc
+    else:
+        requested_ids = await _discover_recommended_ids()
     requested_ids = list(dict.fromkeys(requested_ids))
-    if not requested_ids or len(requested_ids) > 50:
-        raise HTTPException(status_code=400, detail="universe_ids must contain 1 to 50 IDs")
+    if not requested_ids:
+        return _empty_response()
+    if len(requested_ids) > MAX_CANDIDATES:
+        raise HTTPException(status_code=400, detail=f"universe_ids must contain 1 to {MAX_CANDIDATES} IDs")
+    return _response_for_games(await _load_games(requested_ids))
 
-    cached = await _read_cached_games(requested_ids)
-    cached_ids = {game.universe_id for game in cached}
-    missing_ids = [universe_id for universe_id in requested_ids if universe_id not in cached_ids]
-    fresh = cached + (await _fetch_official_games(missing_ids) if missing_ids else [])
-    games_by_id = {game.universe_id: game for game in fresh}
-    return _response_for_games([games_by_id[universe_id] for universe_id in requested_ids if universe_id in games_by_id])
+
+@router.get("/games/{universe_id}", response_model=RobloxGame)
+async def get_roblox_game(universe_id: int) -> RobloxGame:
+    games = await _load_games([universe_id])
+    if not games:
+        raise HTTPException(status_code=404, detail="Roblox game not found or restricted")
+    return games[0]

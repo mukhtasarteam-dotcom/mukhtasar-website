@@ -2,23 +2,26 @@
 
 ## What it does
 
-مختصر is a single-page Arabic RTL discovery site for Roblox games. It now uses an official-only server-side Roblox adapter for metadata and exact thumbnails. Roblox's documented public APIs do not currently provide seedless catalog discovery for Trending, Horror, or PvP, so those sections intentionally show an honest unavailable state instead of demo data.
+مختصر is a full Arabic RTL Roblox discovery MVP. It automatically builds a candidate pool from Roblox's public recommendations endpoint, then revalidates every displayed game through official metadata, votes, and thumbnail endpoints. The public product includes game discovery, game details, anonymous ratings/comments, comment reports, manually published news, and a private administrator dashboard.
 
 ## Data model
 
-The backend maps official Roblox `universe_id`, `root_place_id`, `name`, `description`, `playing`, exact `thumbnail_url`, official genre category, optional favorites/votes, `roblox_url`, and `observed_at` into `RobloxGame`. Results are cached in MongoDB for 180 seconds and refreshed through official API reads. No fake records or statistics remain in the frontend.
+The backend maps official Roblox `universe_id`, `root_place_id`, `name`, `description`, `playing`, exact universe-matched `thumbnail_url`, official genre fields, visits, max players, optional favorites/votes, `roblox_url`, and `observed_at` into `RobloxGame`. Results are cached in MongoDB for 180 seconds. A small set of real universes is used only as recommendation seeds; seeds are not a manually maintained displayed-game list. Discovered games are ranked by live `playing` for “الأكثر لعبًا الآن” and filtered into Horror, PvP, and Simulation only by Roblox's official genre fields.
+
+MongoDB also stores administrator records and sessions, news, uploaded news images, anonymous ratings, comments, reports, and future manual content records.
 
 ## Key flows
 
-1. Land on the dark gaming homepage and scan the hero summary.
-2. Use the header or hero anchors to jump to Trending, Horror, or PvP.
-3. Review official game cards when a compliant discovery provider supplies universe IDs.
-4. Open a game's “العب على روبلوكس” button in a new tab using its API-returned URL.
+1. Browse the five primary sections: most played now, Horror, PvP, Simulation, and Roblox News.
+2. Expand a game section with “عرض المزيد”, open a game details page, and launch the canonical Roblox URL.
+3. Rate a game once per anonymous visitor identity, post rate-limited anonymous comments, and report unsafe comments.
+4. Read administrator-published news articles.
+5. Sign in at `/admin/login` as the seeded administrator to create/edit/publish/delete news, upload news images, moderate comments/reports, manage ratings, and prepare future manual/creator/featured/promoted content.
 
 ## Auth and roles
 
-No authentication, accounts, roles, or credentials exist in this prototype.
+Public visitors do not register. An httpOnly anonymous visitor cookie supports abuse controls and stable anonymous names. The administrator uses a separate PBKDF2-verified account and opaque httpOnly, SameSite session cookie stored as a hash in MongoDB. All administrator mutation endpoints enforce the admin session dependency. Credentials are documented only in `memory/test_credentials.md` for testing/handoff.
 
 ## Visual direction
 
-Dark premium cyberpunk-minimal aesthetic, Arabic system-safe typography, white text, near-black surfaces, and Roblox neon lime as the primary accent. Horror and PvP sections use restrained red and blue supporting accents.
+Premium, clean, responsive dark presentation centered on MUKHTASAR purple `#130339` and white. The layout uses dense editorial spacing, subtle grid texture, restrained motion, responsive game grids, and a purpose-built mobile menu.

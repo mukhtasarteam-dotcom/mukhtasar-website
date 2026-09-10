@@ -12,6 +12,11 @@ class RobloxGame(BaseModel):
     playing: Optional[int] = None
     thumbnail_url: Optional[str] = None
     category: Optional[str] = None
+    genre: Optional[str] = None
+    genre_l1: Optional[str] = None
+    genre_l2: Optional[str] = None
+    visits: Optional[int] = None
+    max_players: Optional[int] = None
     favorites_count: Optional[int] = None
     total_up_votes: Optional[int] = None
     total_down_votes: Optional[int] = None
