@@ -7,6 +7,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Query
 
 from lib.db import db
+from lib.translation import translate_games_to_arabic
 from models.roblox import RobloxDiscoveryResponse, RobloxGame, RobloxSection
 
 
@@ -167,7 +168,7 @@ async def _load_games(universe_ids: List[int]) -> List[RobloxGame]:
     return [by_id[universe_id] for universe_id in universe_ids if universe_id in by_id]
 
 
-def _response_for_games(games: List[RobloxGame]) -> RobloxDiscoveryResponse:
+async def _response_for_games(games: List[RobloxGame]) -> RobloxDiscoveryResponse:
     sections = _section_shell()
     section_by_id = {section.id: section for section in sections}
     eligible = [game for game in games if game.name and game.thumbnail_url and game.roblox_url]
@@ -181,6 +182,15 @@ def _response_for_games(games: List[RobloxGame]) -> RobloxDiscoveryResponse:
         if section.games:
             section.available = True
             section.message = "بيانات رسمية محدثة من Roblox."
+    displayed_by_id = {
+        game.universe_id: game
+        for section in sections
+        for game in section.games
+    }
+    translated_games = await translate_games_to_arabic(list(displayed_by_id.values()))
+    translated_by_id = {game.universe_id: game for game in translated_games}
+    for section in sections:
+        section.games = [translated_by_id.get(game.universe_id, game) for game in section.games]
     has_games = any(section.games for section in sections)
     return RobloxDiscoveryResponse(
         discovery_available=has_games,
@@ -204,7 +214,7 @@ async def get_roblox_games(universe_ids: Optional[str] = Query(default=None)) ->
         return _empty_response()
     if len(requested_ids) > MAX_CANDIDATES:
         raise HTTPException(status_code=400, detail=f"universe_ids must contain 1 to {MAX_CANDIDATES} IDs")
-    return _response_for_games(await _load_games(requested_ids))
+    return await _response_for_games(await _load_games(requested_ids))
 
 
 @router.get("/games/{universe_id}", response_model=RobloxGame)
@@ -212,4 +222,4 @@ async def get_roblox_game(universe_id: int) -> RobloxGame:
     games = await _load_games([universe_id])
     if not games:
         raise HTTPException(status_code=404, detail="Roblox game not found or restricted")
-    return games[0]
+    return (await translate_games_to_arabic(games))[0]
