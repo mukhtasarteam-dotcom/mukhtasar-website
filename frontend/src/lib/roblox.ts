@@ -34,6 +34,9 @@ export interface RobloxDiscoveryResponse {
   message: string;
   refreshed_at: string | null;
   sections: RobloxSection[];
+  has_more: boolean;
+  next_cursor: string | null;
 }
 
-export const fetchRobloxDiscovery = () => apiGet<RobloxDiscoveryResponse>("/roblox/games");
+export const fetchRobloxDiscovery = (cursor?: string | null) =>
+  apiGet<RobloxDiscoveryResponse>(`/roblox/games${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`);

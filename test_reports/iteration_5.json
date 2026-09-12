@@ -1,0 +1,82 @@
+{
+  "passed": 20,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "Updated test_tscheck_roblox_official.py's response-shape assertion to include the newly added has_more/next_cursor pagination fields (previously written before pagination existed; not an app bug, just stale test expectations from an earlier iteration).",
+    "Rewrote homepage-brand-navigation.mjs to drop its ad-hoc, unwaited Load More assertion (it clicked and immediately re-counted cards with no wait for the async fetch, causing a race-condition flake unrelated to app behavior). That coverage now lives fully in the new dedicated load-more-accumulates-unique-games check, which waits correctly and passed twice."
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "No application-level game maximum / Cursor safety and automatic refresh",
+      "name": "test_tscheck_discovery_pagination.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/roblox/games -> 200 with has_more=true, next_cursor set, 18 unique most-played candidates; GET /api/roblox/games?cursor=<valid> -> 200 with has_more=true and 12 additional disjoint most-played universe ids (no overlap, no truncation); GET /api/roblox/games?cursor=not-a-real-discovery-session-token -> 400 'Invalid or expired discovery cursor'; GET with both universe_ids and cursor -> 400. 3/3 passed."
+    },
+    {
+      "criterion": "Progressive Load More behavior / Unique game accumulation",
+      "name": "load-more-accumulates-unique-games",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "most-played-games-grid started with 18 cards; clicking most-played-load-more-button (no page navigation, URL stayed '/') grew the grid to 30 cards without a reload; all 18 pre-click card ids remained present post-click (accumulation, not replacement); all 30 ids were unique (Set size == length, proving universe_id dedup); most-played-count label updated to match the new total 30."
+    },
+    {
+      "criterion": "Official Roblox data remains intact / Categories and ordering / Arabic translations remain intact",
+      "name": "test_tscheck_roblox_official.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/roblox/games -> 200, sections most-played/horror/pvp/simulation with real universe_id>0 games, https roblox.com canonical URLs, rbxcdn.com thumbnails, non-negative playing counts; GET /api/roblox/games/2619619496 -> 200 nullable-safe shape; GET /api/roblox/games/not-an-int -> 422. 3/3 passed (assertion updated this iteration to include has_more/next_cursor keys added by the pagination feature)."
+    },
+    {
+      "criterion": "Official Roblox discovery and integrity (homepage render)",
+      "name": "discovery-sections-and-grids",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Homepage rendered 5 sections; most-played-games-grid populated with real game cards carrying non-empty title/description/category and matching universe id badge."
+    },
+    {
+      "criterion": "Five-section homepage and navigation",
+      "name": "homepage-brand-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "brand-name shows 'مختصر'; nav-most-played/nav-horror/nav-pvp/nav-simulation/nav-news all visible; clicking each nav link updates the URL hash accordingly (#horror, #pvp, #simulation, #news)."
+    },
+    {
+      "criterion": "Professional game details / Design unchanged",
+      "name": "game-detail-page-shows-official-data",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Clicking a homepage game card navigated to /games/{universeId}; detail page showed non-empty title/category/description, thumbnail or honest unavailable state, play button linking to roblox.com with target=_blank; hero remained visible at mobile 390x844."
+    },
+    {
+      "criterion": "Anonymous ratings, comments, and reporting",
+      "name": "community-rating-comment-flow",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Clicking rating-star-4 updated rating-count; a unique tscheck comment appeared in comments-list with a visible anonymous author name; report button on it succeeded with no error."
+    },
+    {
+      "criterion": "Secure admin management",
+      "name": "admin-login-and-dashboard-security",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Unauthenticated /admin showed admin-login-page only; logging in with seeded credentials revealed admin-dashboard with admin-session-email=admin@mokhtasar.com; logout returned to admin-login-page. (One expected 401 console entry from the pre-login probe, not an error.)"
+    },
+    {
+      "criterion": "Design unchanged (RTL, responsive)",
+      "name": "rtl-navigation-responsive-design",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "main has dir=rtl, brand-name مختصر, site-header carries bg-[#130339]; at 390x844 desktop-navigation hidden and mobile-menu-button reveals mobile-navigation with mobile-nav-horror visible."
+    },
+    {
+      "criterion": "Footer and product constraints",
+      "name": "footer-links-and-constraints",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "site-footer visible with footer-tiktok/youtube/instagram/email links pointing to correct destinations; no payment/checkout/subscription wording present."
+    }
+  ]
+}

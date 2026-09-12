@@ -38,3 +38,5 @@ class RobloxDiscoveryResponse(BaseModel):
     message: str
     refreshed_at: Optional[datetime] = None
     sections: List[RobloxSection]
+    has_more: bool = False
+    next_cursor: Optional[str] = None

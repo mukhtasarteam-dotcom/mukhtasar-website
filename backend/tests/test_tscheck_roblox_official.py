@@ -15,7 +15,7 @@ def test_discovery_sections_return_official_roblox_games(client):
     response = client.get("/roblox/games")
     assert response.status_code == 200, response.text[:300]
     payload = response.json()
-    assert set(payload) == {"discovery_available", "message", "refreshed_at", "sections"}
+    assert set(payload) == {"discovery_available", "message", "refreshed_at", "sections", "has_more", "next_cursor"}
     assert [section["id"] for section in payload["sections"]] == EXPECTED_SECTION_IDS
 
     total_games = 0

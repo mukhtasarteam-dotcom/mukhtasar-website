@@ -10,6 +10,8 @@ The backend maps official Roblox `universe_id`, `root_place_id`, `name`, `descri
 
 Before game responses reach the frontend, Gemini 3 Flash transliterates game names into Arabic and translates descriptions fully into Arabic. Translations are stored separately in MongoDB by `universe_id` plus a SHA-256 hash of the official source name/description. Cached translations are reused until Roblox changes the source text; stale Arabic remains available if the translation provider temporarily fails. IDs, thumbnails, statistics, URLs, genres, layout, and interactions remain unchanged.
 
+Game discovery has no application-level candidate or per-section maximum. The backend keeps an opaque, expiring Mongo discovery cursor that walks Roblox recommendation pages and expands newly recommended universes as additional official recommendation sources. Duplicate universe IDs are suppressed, including Roblox pages that advance `nextPaginationKey` while repeating the same results. Metadata reads are batched in groups of 50 only to respect Roblox's per-request contract. The frontend accumulates every “عرض المزيد” response, deduplicates by `universe_id`, and re-sorts live activity until the official recommendation graph is exhausted.
+
 MongoDB also stores administrator records and sessions, news, uploaded news images, anonymous ratings, comments, reports, and future manual content records.
 
 ## Key flows
