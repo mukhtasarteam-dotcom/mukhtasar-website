@@ -6,7 +6,7 @@
 
 ## Data model
 
-The backend maps official Roblox `universe_id`, `root_place_id`, `name`, `description`, `playing`, exact universe-matched `thumbnail_url`, official genre fields, visits, max players, optional favorites/votes, `roblox_url`, and `observed_at` into `RobloxGame`. Results are cached in MongoDB for 180 seconds. A small set of real universes is used only as recommendation seeds; seeds are not a manually maintained displayed-game list. Discovered games are ranked by live `playing` for “الأكثر لعبًا الآن” and filtered into Horror, PvP, and Simulation only by Roblox's official genre fields.
+The backend maps official Roblox `universe_id`, `root_place_id`, `name`, `description`, `playing`, exact universe-matched `thumbnail_url`, official genre fields, visits, max players, optional favorites/votes, `roblox_url`, and `observed_at` into `RobloxGame`. Results are cached in MongoDB for 180 seconds. A small set of real universes is used only as recommendation seeds; seeds are not a manually maintained displayed-game list. “الأكثر لعبًا الآن” includes only games whose official live `playing` value is strictly greater than 1,000 and sorts them descending by that value. Horror, PvP, and Simulation continue to use only Roblox's official genre fields.
 
 Before game responses reach the frontend, Gemini 3 Flash transliterates game names into Arabic and translates descriptions fully into Arabic. Translations are stored separately in MongoDB by `universe_id` plus a SHA-256 hash of the official source name/description. Cached translations are reused until Roblox changes the source text; stale Arabic remains available if the translation provider temporarily fails. IDs, thumbnails, statistics, URLs, genres, layout, and interactions remain unchanged.
 

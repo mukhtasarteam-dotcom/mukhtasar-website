@@ -1,0 +1,51 @@
+{
+  "iteration": 6,
+  "summary": "Verified Most Played strict >1000 threshold fix (backend + browser) and regression-checked related sections/pagination.",
+  "passed": 5,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Most Played strict player threshold",
+      "name": "test_most_played_all_games_strictly_above_threshold_and_sorted",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /roblox/games -> 200; most-played section returned 14 games with playing values [445202,...,1741], all > 1000, no null playing values."
+    },
+    {
+      "criterion": "Most Played descending order",
+      "name": "test_most_played_all_games_strictly_above_threshold_and_sorted",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Same request; asserted playing_values == sorted(playing_values, reverse=True) held for the returned most-played list."
+    },
+    {
+      "criterion": "Threshold persists across Load More",
+      "name": "test_most_played_threshold_persists_across_load_more",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /roblox/games then GET /roblox/games?cursor=<next_cursor> -> both 200; merged first+second page most-played games all >1000 and each page individually sorted descending."
+    },
+    {
+      "criterion": "Other sections remain unchanged",
+      "name": "test_other_sections_not_subject_to_most_played_threshold",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /roblox/games -> 200; horror/pvp/simulation sections present and asserted playing (when non-null) is only required to be >=0, i.e. no >1000 threshold enforced on them."
+    },
+    {
+      "criterion": "Most Played strict player threshold / descending order / Load More persistence (UI)",
+      "name": "most-played-threshold-and-order",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "On https://roblox-discover-3.preview.emergentagent.com/#most-played, read game-players-* badges inside most-played-games-grid: initial list all >1000 and descending; clicked most-played-load-more-button, merged list still all >1000 and descending. Screenshots captured."
+    }
+  ],
+  "notes": [
+    "Official data integrity criterion (universe ids, thumbnails, roblox links, no fabricated values) is already covered by pre-existing backend test test_tscheck_roblox_official.py, which passed (20/20 total backend tests pass including 3 new + 17 pre-existing).",
+    "Re-ran pre-existing related browser checks discovery-sections-and-grids and load-more-accumulates-unique-games (name-only re-run) - both still pass, confirming no regression in other sections or pagination.",
+    "Seed facts (14 games, range 445202-1741, next page adds 1 game >1000) matched live API response exactly at test time."
+  ]
+}

@@ -24,6 +24,7 @@ RECOMMENDATION_SEEDS = {
 }
 DISCOVERY_STEPS_PER_REQUEST = 3
 DISCOVERY_SESSION_TTL_MINUTES = 30
+MOST_PLAYED_MIN_ACTIVE_PLAYERS = 1000
 
 
 def _section_shell() -> List[RobloxSection]:
@@ -244,7 +245,15 @@ async def _response_for_games(
     sections = _section_shell()
     section_by_id = {section.id: section for section in sections}
     eligible = [game for game in games if game.name and game.thumbnail_url and game.roblox_url]
-    section_by_id["most-played"].games = sorted(eligible, key=lambda game: game.playing or 0, reverse=True)
+    section_by_id["most-played"].games = sorted(
+        [
+            game
+            for game in eligible
+            if game.playing is not None and game.playing > MOST_PLAYED_MIN_ACTIVE_PLAYERS
+        ],
+        key=lambda game: game.playing or 0,
+        reverse=True,
+    )
     for game in eligible:
         for section_id in _category_sections(game):
             section_by_id[section_id].games.append(game)
